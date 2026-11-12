@@ -12,7 +12,7 @@ permissions:
 
 env:
   AWS_REGION: us-east-1
-  ECR_REPOSITORY: dev-shopsphere-frontend
+  ECR_REPOSITORY: shopsphere-frontend
   GITOPS_REPOSITORY: Johnson9393/shopsphere-gitops
 
 jobs:
