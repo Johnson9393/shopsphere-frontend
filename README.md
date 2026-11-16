@@ -9,18 +9,18 @@
 ![DevSecOps pipeline](docs/pipeline.svg)
 
 
-This service listens on port 80. The UI has no database and no migration. It is a static React build. API calls go to the Spring Cloud Gateway, which checks Cognito on the routes that require a shopper.
+This service listens on port 80. The UI has no database and no migration. It is a static React build. API calls go to Amazon API Gateway, which checks Cognito on the routes that require a shopper.
 
 ## How to verify this service
 
 1. Open a pull request. Gitleaks, tests, Helm lint, SonarQube, the repository scan, and the image scan must be green. The image is not pushed.
 2. Merge to `main`. The pipeline scans again, writes the SBOM, pushes `shopsphere-frontend`, signs it, and updates only `values/dev.yaml`.
-3. In Argo CD at `https://argocd.dev.infralabx.space`, the dev application syncs. After Argo syncs, the frontend pods are Ready. API calls still go to the gateway on the shop hostname.
+3. In Argo CD at `https://argocd.dev.infralabx.space`, the dev application syncs. After Argo syncs, the frontend pods are Ready. API calls still go to Amazon API Gateway on the shop hostname.
 4. QA, UAT, pre-prod, and prod move only by a pull request in shopsphere-gitops. Prod still needs a person to press Sync.
 
 Account numbers in these pictures are masked. Non-prod ends in 7726. Prod ends in 6823. Management ends in 5105.
 
-Every environment in both accounts has the same shape. ECR images and the private image bucket are copied to `us-west-1` as well as across accounts. The database password, the queue password, and the JWT are created by a Lambda in that account and stored in Secrets Manager. Terraform keeps the secret name. External Secrets mounts the value into the pod. Redis uses IAM authentication and has no stored password. The Lambda rotates those passwords every 7 days. The shop does not accept file uploads, so there is no virus-scanning function.
+Every environment in both accounts has the same shape. ECR images and the private image bucket are copied to `us-west-1` as well as across accounts. The database password is created by a Lambda in that account and stored in Secrets Manager. Terraform keeps the secret name. External Secrets mounts the value into the pod. Redis, MSK, and Cognito do not use a password. The Lambda rotates the database password every 7 days. The shop does not accept file uploads, so there is no virus-scanning function.
 
 The frontend is the React shop UI. The production image is nginx serving the built files on port 80.
 
