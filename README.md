@@ -34,11 +34,10 @@ flowchart TD
   browser[Browser] --> dns[Route 53 shop.env.infralabx.space]
   dns --> cf[CloudFront]
   cf -->|/images/*| s3[Private S3]
-  cf -->|/api/*| alb[ALB]
+  cf -->|/api/*| apigw[Amazon API Gateway]
+  cf -->|pages| alb[ALB]
   alb --> ing[Ingress]
-  ing --> gw[api-gateway]
-  gw --> svc[This service]
-  svc --> data[Aurora Redis or Amazon MQ]
+  ing --> svc[This service]
 ```
 
 The platform is highly available in two Availability Zones: two nodes, two pod replicas spread across zones, a PodDisruptionBudget, and a Horizontal Pod Autoscaler up to six replicas. Aurora has a writer and a reader behind RDS Proxy. Pre-prod and prod also replicate Aurora to `us-west-1`. Account numbers in docs are masked. Non-prod ends in `7726`. Prod ends in `6823`. Management ends in `5105`.
@@ -50,12 +49,12 @@ The platform is highly available in two Availability Zones: two nodes, two pod r
 flowchart LR
   browser[Browser] --> shop[shop.env.infralabx.space]
   shop --> cf[CloudFront]
-  cf --> alb[ALB]
-  alb --> gw[api-gateway]
-  gw --> apis[product user cart order payment]
+  cf -->|pages| alb[ALB]
+  cf -->|/api/*| apigw[Amazon API Gateway]
+  apigw --> apis[product user cart order payment]
 ```
 
-The public shop name is served through CloudFront and the ALB. The Ingress target is `api-gateway`. This chart still runs the UI as its own Service so Argo CD can roll the image on its own. API calls from the UI use the `/api/...` paths on the shop host. Those paths are the gateway routes, not direct calls to the service pods.
+The public shop name is served through CloudFront. This chart serves the React pages. API calls use `/api/...` on the same host, and CloudFront sends those to Amazon API Gateway.
 
 Images on a product are URLs. A URL under `/images/` is fetched from CloudFront, which reads the private S3 bucket.
 
