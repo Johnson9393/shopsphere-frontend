@@ -9,7 +9,7 @@
 ![DevSecOps pipeline](docs/pipeline.svg)
 
 
-This service listens on port 80. The UI has no database and no migration. It is a static build.
+This service listens on port 80. The UI has no database and no migration. It is a static React build. API calls go to the Spring Cloud Gateway, which checks Cognito on the routes that require a shopper.
 
 ## How to verify this service
 
